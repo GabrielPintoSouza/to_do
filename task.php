@@ -21,7 +21,7 @@ function create(PDO $db)
 
 function get(PDO $db) {
     //sql
-    $query = 'SELECT title, description, complete_date FROM tasks';
+    $query = 'SELECT id, title, description, complete_date FROM tasks';
     $tasks = $db->query($query)->fetchAll(PDO::FETCH_ASSOC);
 
     $_SESSION['tasks'] = $tasks;
@@ -29,7 +29,18 @@ function get(PDO $db) {
 
 function update() {}
 
-function delete() {}
+function delete(PDO $db) {
+    //filter params
+    $id = filter_input(INPUT_POST, 'task-id', FILTER_SANITIZE_NUMBER_INT);
+
+    //sql
+    $query = 'DELETE FROM tasks WHERE id=:id';
+    $stmt = $db->prepare($query);
+
+    $stmt->bindValue(':id', $id);
+
+    $stmt->execute();
+}
 
 function invalidRequest()
 {

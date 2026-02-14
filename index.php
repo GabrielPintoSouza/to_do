@@ -61,6 +61,7 @@ if (!isset($_SESSION['tasks'])) {
                         <th>Title</th>
                         <th>Description</th>
                         <th>Completion deadline</th>
+                        <th>Actions</th>
                     </tr>
                     <?php foreach ($tasks as $key => $value):
                     ?>
@@ -69,6 +70,13 @@ if (!isset($_SESSION['tasks'])) {
                             <td><?= htmlspecialchars($value['title']) ?></td>
                             <td><?= htmlspecialchars($value['description']) ?></td>
                             <td><?= htmlspecialchars($value['complete_date']) ?></td>
+                            <td>
+                                <form action="./task.php" method="post">
+                                    <input type="hidden" name="_method" value="DELETE">
+                                    <input type="hidden" name="task-id" value="<?= htmlspecialchars($value['id']) ?>">
+                                    <input type="submit" value="Delete">
+                                </form>
+                            </td>
                         </tr>
                     <?php
                     endforeach;
