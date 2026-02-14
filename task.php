@@ -19,7 +19,13 @@ function create(PDO $db)
     $stmt->execute();
 }
 
-function get() {}
+function get(PDO $db) {
+    //sql
+    $query = 'SELECT title, description, complete_date FROM tasks';
+    $tasks = $db->query($query)->fetchAll(PDO::FETCH_ASSOC);
+
+    $_SESSION['tasks'] = $tasks;
+}
 
 function update() {}
 
@@ -51,6 +57,9 @@ if (!isset($methodMap[$method]))
     invalidRequest();
 
 try {
+    if(session_status() === PHP_SESSION_NONE)
+        session_start();
+
     require_once './db/db_connection.php';
     $db = connection();
 

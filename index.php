@@ -1,5 +1,19 @@
 <?php
+if (session_status() === PHP_SESSION_NONE)
+    session_start();
+
 date_default_timezone_set('America/Sao_Paulo');
+
+$tasks = [];
+
+if (!isset($_SESSION['tasks'])) {
+    header('Location: ./task.php');
+    exit();
+} else {
+    $tasks = $_SESSION['tasks'];
+    unset($_SESSION['tasks']);
+}
+
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -34,6 +48,35 @@ date_default_timezone_set('America/Sao_Paulo');
 
         <div id="list-container">
             <h2>Tasks</h2>
+            <?php
+            if (empty($tasks)):
+            ?>
+                <p>Any task found.</p>
+            <?php
+            else:
+            ?>
+                <table>
+                    <tr>
+                        <th>#</th>
+                        <th>Title</th>
+                        <th>Description</th>
+                        <th>Completion deadline</th>
+                    </tr>
+                    <?php foreach ($tasks as $key => $value):
+                    ?>
+                        <tr>
+                            <td><?= $key + 1 ?></td>
+                            <td><?= htmlspecialchars($value['title']) ?></td>
+                            <td><?= htmlspecialchars($value['description']) ?></td>
+                            <td><?= htmlspecialchars($value['complete_date']) ?></td>
+                        </tr>
+                    <?php
+                    endforeach;
+                    ?>
+                </table>
+            <?php
+            endif;
+            ?>
             <table></table>
         </div>
     </main>
