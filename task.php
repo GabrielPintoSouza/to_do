@@ -45,7 +45,24 @@ function get(PDO $db)
     }
 }
 
-function update() {}
+function update(PDO $db) {
+    //filter params
+    $id = filter_input(INPUT_POST, 'task-id', FILTER_SANITIZE_NUMBER_INT);
+    $title = filter_input(INPUT_POST, 'title', FILTER_SANITIZE_SPECIAL_CHARS);
+    $description = filter_input(INPUT_POST, 'description', FILTER_SANITIZE_SPECIAL_CHARS);
+    $date = filter_input(INPUT_POST, 'date', FILTER_UNSAFE_RAW);
+
+    //sql
+    $query = 'UPDATE tasks SET title=:title, description=:description, complete_date=:date WHERE id=:id';
+    $stmt = $db->prepare($query);
+
+    $stmt->bindValue(':title', $title, PDO::PARAM_STR);
+    $stmt->bindValue(':description', $description, PDO::PARAM_STR);
+    $stmt->bindValue(':date', $date, PDO::PARAM_STR);
+    $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+
+    $stmt->execute();
+}
 
 function delete(PDO $db)
 {
