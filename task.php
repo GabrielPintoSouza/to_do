@@ -19,17 +19,36 @@ function create(PDO $db)
     $stmt->execute();
 }
 
-function get(PDO $db) {
-    //sql
-    $query = 'SELECT id, title, description, complete_date FROM tasks';
-    $tasks = $db->query($query)->fetchAll(PDO::FETCH_ASSOC);
+function get(PDO $db)
+{
+    if (!isset($_GET['id'])) {
+        //list all
+        $query = 'SELECT id, title, description, complete_date FROM tasks';
+        $tasks = $db->query($query)->fetchAll(PDO::FETCH_ASSOC);
 
-    $_SESSION['tasks'] = $tasks;
+        $_SESSION['tasks'] = $tasks;
+    }else{
+        //list specific
+        $id = filter_input(INPUT_GET, 'id', FILTER_SANITIZE_NUMBER_INT);
+
+        $query = 'SELECT id, title, description, complete_date FROM tasks WHERE id=:id';
+        $stmt = $db->prepare($query);
+
+        $stmt->bindValue(':id', $id);
+
+        $stmt->execute();
+        $task = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        $_SESSION['task'] = $task;
+        header("Location: ./edit_task.php?id=$id");
+        exit();
+    }
 }
 
 function update() {}
 
-function delete(PDO $db) {
+function delete(PDO $db)
+{
     //filter params
     $id = filter_input(INPUT_POST, 'task-id', FILTER_SANITIZE_NUMBER_INT);
 
@@ -68,7 +87,7 @@ if (!isset($methodMap[$method]))
     invalidRequest();
 
 try {
-    if(session_status() === PHP_SESSION_NONE)
+    if (session_status() === PHP_SESSION_NONE)
         session_start();
 
     require_once './db/db_connection.php';

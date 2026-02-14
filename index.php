@@ -71,11 +71,13 @@ if (!isset($_SESSION['tasks'])) {
                             <td><?= htmlspecialchars($value['description']) ?></td>
                             <td><?= htmlspecialchars($value['complete_date']) ?></td>
                             <td>
-                                <form action="./task.php" method="post">
+                                <form action="./task.php" method="post" style="display: inline-block;">
                                     <input type="hidden" name="_method" value="DELETE">
                                     <input type="hidden" name="task-id" value="<?= htmlspecialchars($value['id']) ?>">
                                     <input type="submit" value="Delete">
                                 </form>
+
+                                <a href="./edit_task.php?id=<?= htmlspecialchars($value['id']) ?>">Edit</a>
                             </td>
                         </tr>
                     <?php
