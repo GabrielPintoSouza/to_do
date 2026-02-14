@@ -1,0 +1,11 @@
+html{
+    background-color: rgb(251, 251, 242);
+}
+
+body{
+    font-family:Cambria, Cochin, Georgia, Times, 'Times New Roman', serif
+}
+
+.todo-background-primary{
+    background-color: rgb(219, 243, 244);
+}

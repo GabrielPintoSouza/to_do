@@ -22,28 +22,37 @@ if (!isset($_SESSION['tasks'])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="./node_modules/bootstrap/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="index.css">
     <title>To do</title>
 </head>
 
-<body>
+<body class="container todo-background-primary">
     <header>
-        <h1>To do List</h1>
+        <h1 class="text-primary text-center">To do List</h1>
     </header>
 
     <main>
         <div id="register-container">
             <h2>New task</h2>
             <form action="task.php" method="post">
-                <label for="title">Task title</label>
-                <input type="text" name="title" id="title" placeholder="Insert task title..." required>
+                <div class="row mb-3">
+                    <div class="col">
+                        <label for="title" class="form-label">Task title</label>
+                        <input type="text" class="form-control" name="title" id="title" placeholder="Insert task title..." required>
+                    </div>
 
-                <label for="date">Completion date</label>
-                <input type="date" name="date" id="date" required value="<?= date('Y-m-d') ?>">
+                    <div class="col">
+                        <label for="date" class="form-label">Completion date</label>
+                        <input type="date" class="form-control" name="date" id="date" required value="<?= date('Y-m-d') ?>">
+                    </div>
+                </div>
 
-                <label for="description">Description</label>
-                <textarea name="description" id="description"></textarea>
+                <div class="mb-3">
+                    <label for="description" class="form-label">Description</label>
+                    <textarea name="description" class="form-control" id="description" rows="5"></textarea>
+                </div>
 
-                <input type="submit" value="Create">
+                <input type="submit" class="btn btn-primary" value="Create">
             </form>
         </div>
 
@@ -56,34 +65,38 @@ if (!isset($_SESSION['tasks'])) {
             <?php
             else:
             ?>
-                <table>
-                    <tr>
-                        <th>#</th>
-                        <th>Title</th>
-                        <th>Description</th>
-                        <th>Completion deadline</th>
-                        <th>Actions</th>
-                    </tr>
-                    <?php foreach ($tasks as $key => $value):
-                    ?>
+                <table class="table table-hover">
+                    <thead>
                         <tr>
-                            <td><?= $key + 1 ?></td>
-                            <td><?= htmlspecialchars($value['title']) ?></td>
-                            <td><?= htmlspecialchars($value['description']) ?></td>
-                            <td><?= htmlspecialchars($value['complete_date']) ?></td>
-                            <td>
-                                <form action="./task.php" method="post" style="display: inline-block;">
-                                    <input type="hidden" name="_method" value="DELETE">
-                                    <input type="hidden" name="task-id" value="<?= htmlspecialchars($value['id']) ?>">
-                                    <input type="submit" value="Delete">
-                                </form>
-
-                                <a href="./edit_task.php?id=<?= htmlspecialchars($value['id']) ?>">Edit</a>
-                            </td>
+                            <th>#</th>
+                            <th>Title</th>
+                            <th class="col-4">Description</th>
+                            <th>Completion deadline</th>
+                            <th>Actions</th>
                         </tr>
-                    <?php
-                    endforeach;
-                    ?>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($tasks as $key => $value):
+                        ?>
+                            <tr>
+                                <td><?= $key + 1 ?></td>
+                                <td><?= htmlspecialchars($value['title']) ?></td>
+                                <td><?= htmlspecialchars($value['description']) ?></td>
+                                <td class="text-center"><?= htmlspecialchars(date('Y-m-d', strtotime($value['complete_date']))) ?></td>
+                                <td>
+                                    <form action="./task.php" method="post" style="display: inline-block;">
+                                        <input type="hidden" name="_method" value="DELETE">
+                                        <input type="hidden" name="task-id" value="<?= htmlspecialchars($value['id']) ?>">
+                                        <input type="submit" class="btn btn-danger" value="Delete">
+                                    </form>
+
+                                    <a class="btn btn-primary" href="./edit_task.php?id=<?= htmlspecialchars($value['id']) ?>">Edit</a>
+                                </td>
+                            </tr>
+                        <?php
+                        endforeach;
+                        ?>
+                    </tbody>
                 </table>
             <?php
             endif;
@@ -93,7 +106,7 @@ if (!isset($_SESSION['tasks'])) {
     </main>
 
     <footer>
-        Made by GabrielPS &copy;2026
+        <div class="text-center">Made by GabrielPS &copy;2026</div>
     </footer>
 
     <script src="./node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
