@@ -22,13 +22,14 @@ if (!isset($_SESSION['tasks'])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="./node_modules/bootstrap/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="./node_modules/bootstrap-icons/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="index.css">
     <title>To do</title>
 </head>
 
 <body class="container todo-background-primary">
     <header>
-        <h1 class="text-primary text-center">To do List</h1>
+        <h1 class="text-primary text-center">To do List <i class="bi bi-list-check"></i></h1>
     </header>
 
     <main>
@@ -52,7 +53,7 @@ if (!isset($_SESSION['tasks'])) {
                     <textarea name="description" class="form-control" id="description" rows="5"></textarea>
                 </div>
 
-                <input type="submit" class="btn btn-primary" value="Create">
+                <button type="submit" class="btn btn-primary">Create <i class="bi bi-plus-lg"></i></button>
             </form>
         </div>
 
@@ -66,7 +67,7 @@ if (!isset($_SESSION['tasks'])) {
             else:
             ?>
                 <table class="table table-hover">
-                    <thead>
+                    <thead class="table-dark">
                         <tr>
                             <th>#</th>
                             <th>Title</th>
@@ -87,10 +88,10 @@ if (!isset($_SESSION['tasks'])) {
                                     <form action="./task.php" method="post" style="display: inline-block;">
                                         <input type="hidden" name="_method" value="DELETE">
                                         <input type="hidden" name="task-id" value="<?= htmlspecialchars($value['id']) ?>">
-                                        <input type="submit" class="btn btn-danger" value="Delete">
+                                        <button type="submit" class="btn btn-danger" >Delete <i class="bi bi-trash"></i></button>
                                     </form>
 
-                                    <a class="btn btn-primary" href="./edit_task.php?id=<?= htmlspecialchars($value['id']) ?>">Edit</a>
+                                    <a class="btn btn-primary" href="./edit_task.php?id=<?= htmlspecialchars($value['id']) ?>">Edit <i class="bi bi-pen"></i></a>
                                 </td>
                             </tr>
                         <?php
