@@ -1,12 +1,12 @@
-html{
+html {
     /*background-color: rgb(251, 251, 242);*/
     background-color: #212529;
 }
 
-body{
-    font-family:Cambria, Cochin, Georgia, Times, 'Times New Roman', serif
+body {
+    font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif
 }
 
-.todo-background-primary{
+.todo-background-primary {
     background-color: rgb(219, 243, 244);
 }

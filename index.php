@@ -34,31 +34,57 @@ if (!isset($_SESSION['tasks'])) {
 
     <main>
         <div id="register-container">
-            <h2>New task</h2>
-            <form action="task.php" method="post">
-                <div class="row mb-3">
-                    <div class="col">
-                        <label for="title" class="form-label">Task title</label>
-                        <input type="text" class="form-control" name="title" id="title" placeholder="Insert task title..." required>
-                    </div>
+            <!-- Modal -->
+            <div class="modal fade" id="register-modal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header todo-background-primary">
+                            <h1 class="modal-title fs-3" id="exampleModalLabel">New Task</h1>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <form action="task.php" method="post">
+                            <div class="modal-body">
+                                <div class="row mb-3">
+                                    <div class="col">
+                                        <label for="title" class="form-label">Task title</label>
+                                        <input type="text" class="form-control" name="title" id="title" placeholder="Insert task title..." required>
+                                    </div>
 
-                    <div class="col">
-                        <label for="date" class="form-label">Completion date</label>
-                        <input type="date" class="form-control" name="date" id="date" required value="<?= date('Y-m-d') ?>">
+                                    <div class="col">
+                                        <label for="date" class="form-label">Completion date</label>
+                                        <input type="date" class="form-control" name="date" id="date" required value="<?= date('Y-m-d') ?>">
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="description" class="form-label">Description</label>
+                                    <textarea name="description" class="form-control" id="description" rows="5"></textarea>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                <button type="submit" class="btn btn-primary">Submit</button>
+                            </div>
+                        </form>
                     </div>
                 </div>
-
-                <div class="mb-3">
-                    <label for="description" class="form-label">Description</label>
-                    <textarea name="description" class="form-control" id="description" rows="5"></textarea>
-                </div>
-
-                <button type="submit" class="btn btn-primary">Create <i class="bi bi-plus-lg"></i></button>
-            </form>
+            </div>
         </div>
 
         <div id="list-container">
-            <h2>Tasks</h2>
+            <div class="row">
+                <div class="col-1">
+                    <h2>Tasks</h2>
+                </div>
+
+                <div class="col-2">
+                    <!-- Button trigger modal -->
+                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#register-modal">
+                        Create <i class="bi bi-plus-lg"></i>
+                    </button>
+                </div>
+            </div>
+
             <?php
             if (empty($tasks)):
             ?>
@@ -88,7 +114,7 @@ if (!isset($_SESSION['tasks'])) {
                                     <form action="./task.php" method="post" style="display: inline-block;">
                                         <input type="hidden" name="_method" value="DELETE">
                                         <input type="hidden" name="task-id" value="<?= htmlspecialchars($value['id']) ?>">
-                                        <button type="submit" class="btn btn-danger" >Delete <i class="bi bi-trash"></i></button>
+                                        <button type="submit" class="btn btn-danger">Delete <i class="bi bi-trash"></i></button>
                                     </form>
 
                                     <a class="btn btn-primary" href="./edit_task.php?id=<?= htmlspecialchars($value['id']) ?>">Edit <i class="bi bi-pen"></i></a>
