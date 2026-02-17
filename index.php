@@ -27,7 +27,7 @@ if (!isset($_SESSION['tasks'])) {
     <title>To do</title>
 </head>
 
-<body class="container todo-background-primary">
+<body class="container todo-background-primary mt-3 mb-3 rounded-5">
     <header>
         <h1 class="text-primary text-center">To do List <i class="bi bi-list-check"></i></h1>
     </header>
