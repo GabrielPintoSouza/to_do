@@ -71,6 +71,47 @@ if (!isset($_SESSION['tasks'])) {
             </div>
         </div>
 
+        <div id="edit-container">
+            <!-- Modal -->
+            <div class="modal fade" id="edit-modal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header todo-background-primary">
+                            <h1 class="modal-title fs-3" id="exampleModalLabel">Edit your task</h1>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <form action="task.php" method="post">
+                            <input type="hidden" name="_method" value="PUT">
+                            <input type="hidden" name="task-id">
+
+                            <div class="modal-body">
+                                <div class="row mb-3">
+                                    <div class="col">
+                                        <label for="title" class="form-label">Task title</label>
+                                        <input type="text" class="form-control" name="title" id="title" placeholder="Insert task title..." required>
+                                    </div>
+
+                                    <div class="col">
+                                        <label for="date" class="form-label">Completion date</label>
+                                        <input type="date" class="form-control" name="date" id="date" required value="<?= date('Y-m-d') ?>">
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="description" class="form-label">Description</label>
+                                    <textarea name="description" class="form-control" id="description" rows="5"></textarea>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                <button type="submit" class="btn btn-primary">Submit</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div id="list-container">
             <div class="row">
                 <div class="col-1">
@@ -117,7 +158,9 @@ if (!isset($_SESSION['tasks'])) {
                                         <button type="submit" class="btn btn-danger">Delete <i class="bi bi-trash"></i></button>
                                     </form>
 
-                                    <a class="btn btn-primary" href="./edit_task.php?id=<?= htmlspecialchars($value['id']) ?>">Edit <i class="bi bi-pen"></i></a>
+                                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#edit-modal">
+                                        Edit <i class="bi bi-pen"></i>
+                                    </button>
                                 </td>
                             </tr>
                         <?php
