@@ -26,8 +26,9 @@ function get(PDO $db)
         $query = 'SELECT id, title, description, complete_date FROM tasks';
         $tasks = $db->query($query)->fetchAll(PDO::FETCH_ASSOC);
 
-        $_SESSION['tasks'] = $tasks;
-    }else{
+        echo json_encode($tasks);
+        exit();
+    } else {
         //list specific
         $id = filter_input(INPUT_GET, 'id', FILTER_SANITIZE_NUMBER_INT);
 
@@ -45,12 +46,13 @@ function get(PDO $db)
     }
 }
 
-function update(PDO $db) {
+function update(PDO $db)
+{
     //filter params
-    $id = filter_input(INPUT_POST, 'task-id', FILTER_SANITIZE_NUMBER_INT);
-    $title = filter_input(INPUT_POST, 'title', FILTER_SANITIZE_SPECIAL_CHARS);
-    $description = filter_input(INPUT_POST, 'description', FILTER_SANITIZE_SPECIAL_CHARS);
-    $date = filter_input(INPUT_POST, 'date', FILTER_UNSAFE_RAW);
+    $id = filter_input(INPUT_POST, 'edit-id', FILTER_SANITIZE_NUMBER_INT);
+    $title = filter_input(INPUT_POST, 'edit-title', FILTER_SANITIZE_SPECIAL_CHARS);
+    $description = filter_input(INPUT_POST, 'edit-description', FILTER_SANITIZE_SPECIAL_CHARS);
+    $date = filter_input(INPUT_POST, 'edit-date', FILTER_UNSAFE_RAW);
 
     //sql
     $query = 'UPDATE tasks SET title=:title, description=:description, complete_date=:date WHERE id=:id';
@@ -64,18 +66,21 @@ function update(PDO $db) {
     $stmt->execute();
 }
 
-function delete(PDO $db)
+function delete(PDO $db, array $json)
 {
-    //filter params
-    $id = filter_input(INPUT_POST, 'task-id', FILTER_SANITIZE_NUMBER_INT);
+    $id = $json['id'] ?? null;
 
-    //sql
-    $query = 'DELETE FROM tasks WHERE id=:id';
-    $stmt = $db->prepare($query);
+    if (!$id) {
+        http_response_code(400);
+        echo json_encode(['error' => 'ID não informado']);
+        exit;
+    }
 
-    $stmt->bindValue(':id', $id);
+    $stmt = $db->prepare('DELETE FROM tasks WHERE id = :id');
+    $stmt->execute([':id' => $id]);
 
-    $stmt->execute();
+    echo json_encode(['success' => true]);
+    exit();
 }
 
 function invalidRequest()
@@ -85,11 +90,17 @@ function invalidRequest()
     exit();
 }
 
-//intercept request
-if ($_POST['_method'] ?? null) {
-    $method = strtoupper($_POST['_method']);
-} else {
-    $method = $_SERVER['REQUEST_METHOD'];
+$rawInput = file_get_contents('php://input');
+$json = json_decode($rawInput, true) ?? [];
+
+$method = $_SERVER['REQUEST_METHOD'];
+
+if ($method === 'POST') {
+    if (isset($_POST['_method']))
+        $method = strtoupper($_POST['_method']);
+
+    if (isset($json['_method']))
+        $method = strtoupper($json['_method']);
 }
 
 //allowed methods
@@ -110,7 +121,9 @@ try {
     require_once './db/db_connection.php';
     $db = connection();
 
-    $methodMap[$method]($db);
+    $fn = $methodMap[$method];
+    $method === 'DELETE' ? $fn($db, $json) : $fn($db);
+
     header('Location: ./index.php');
 } catch (Exception $e) {
     error_log("[ERR_APPLICATION]: File {$e->getFile()} on line {$e->getLine()} | {$e->getMessage()}");

@@ -3,17 +3,6 @@ if (session_status() === PHP_SESSION_NONE)
     session_start();
 
 date_default_timezone_set('America/Sao_Paulo');
-
-$tasks = [];
-
-if (!isset($_SESSION['tasks'])) {
-    header('Location: ./task.php');
-    exit();
-} else {
-    $tasks = $_SESSION['tasks'];
-    unset($_SESSION['tasks']);
-}
-
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -23,7 +12,8 @@ if (!isset($_SESSION['tasks'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="./node_modules/bootstrap/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="./node_modules/bootstrap-icons/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="./public/index.css">
+    <script src="./public/index.js" defer></script>
     <title>To do</title>
 </head>
 
@@ -82,24 +72,24 @@ if (!isset($_SESSION['tasks'])) {
                         </div>
                         <form action="task.php" method="post">
                             <input type="hidden" name="_method" value="PUT">
-                            <input type="hidden" name="task-id">
+                            <input type="hidden" name="edit-id" id="edit-id">
 
                             <div class="modal-body">
                                 <div class="row mb-3">
                                     <div class="col">
                                         <label for="title" class="form-label">Task title</label>
-                                        <input type="text" class="form-control" name="title" id="title" placeholder="Insert task title..." required>
+                                        <input type="text" class="form-control" name="edit-title" id="edit-title" placeholder="Insert task title..." required>
                                     </div>
 
                                     <div class="col">
                                         <label for="date" class="form-label">Completion date</label>
-                                        <input type="date" class="form-control" name="date" id="date" required value="<?= date('Y-m-d') ?>">
+                                        <input type="date" class="form-control" name="edit-date" id="edit-date" required value="<?= date('Y-m-d') ?>">
                                     </div>
                                 </div>
 
                                 <div class="mb-3">
                                     <label for="description" class="form-label">Description</label>
-                                    <textarea name="description" class="form-control" id="description" rows="5"></textarea>
+                                    <textarea name="edit-description" class="form-control" id="edit-description" rows="5"></textarea>
                                 </div>
                             </div>
                             <div class="modal-footer">
@@ -112,66 +102,21 @@ if (!isset($_SESSION['tasks'])) {
             </div>
         </div>
 
-        <div id="list-container">
-            <div class="row">
-                <div class="col-1">
-                    <h2>Tasks</h2>
-                </div>
-
-                <div class="col-2">
-                    <!-- Button trigger modal -->
-                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#register-modal">
-                        Create <i class="bi bi-plus-lg"></i>
-                    </button>
-                </div>
+        <div class="row">
+            <div class="col-1">
+                <h2>Tasks</h2>
             </div>
 
-            <?php
-            if (empty($tasks)):
-            ?>
-                <p>Any task found.</p>
-            <?php
-            else:
-            ?>
-                <table class="table table-hover">
-                    <thead class="table-dark">
-                        <tr>
-                            <th>#</th>
-                            <th>Title</th>
-                            <th class="col-4">Description</th>
-                            <th>Completion deadline</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($tasks as $key => $value):
-                        ?>
-                            <tr>
-                                <td><?= $key + 1 ?></td>
-                                <td><?= htmlspecialchars($value['title']) ?></td>
-                                <td><?= htmlspecialchars($value['description']) ?></td>
-                                <td class="text-center"><?= htmlspecialchars(date('Y-m-d', strtotime($value['complete_date']))) ?></td>
-                                <td>
-                                    <form action="./task.php" method="post" style="display: inline-block;">
-                                        <input type="hidden" name="_method" value="DELETE">
-                                        <input type="hidden" name="task-id" value="<?= htmlspecialchars($value['id']) ?>">
-                                        <button type="submit" class="btn btn-danger">Delete <i class="bi bi-trash"></i></button>
-                                    </form>
+            <div class="col-2">
+                <!-- Button trigger modal -->
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#register-modal">
+                    Create <i class="bi bi-plus-lg"></i>
+                </button>
+            </div>
+        </div>
 
-                                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#edit-modal">
-                                        Edit <i class="bi bi-pen"></i>
-                                    </button>
-                                </td>
-                            </tr>
-                        <?php
-                        endforeach;
-                        ?>
-                    </tbody>
-                </table>
-            <?php
-            endif;
-            ?>
-            <table></table>
+        <div id="list-container">
+            <!-- Show tasks -->
         </div>
     </main>
 

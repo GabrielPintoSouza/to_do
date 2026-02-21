@@ -17,6 +17,22 @@ async function getTasks() {
     }
 }
 
+async function deleteTask(taskId) {
+    const response = await fetch('task.php', {
+        method: 'DELETE',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ id: taskId })
+    });
+
+    if (!response.ok) {
+        throw new Error('Erro ao deletar tarefa');
+    }
+
+    return response.json();
+}
+
 //refactor
 function makeTaskTable(tasks) {
     const columNumber = 5;
@@ -69,7 +85,7 @@ function makeTaskTable(tasks) {
         tds[1].textContent = task.title;
         tds[2].textContent = task.description;
 
-        tds[3].textContent = task.complete_date;
+        tds[3].textContent = task.complete_date.split(' ')[0];
         tds[3].classList.add('text-center');
 
         //actions
@@ -78,13 +94,15 @@ function makeTaskTable(tasks) {
 
         btnDelete.innerHTML = 'Delete <i class="bi bi-trash"></i>';
         btnDelete.classList.add('btn', 'btn-danger', 'btn-delete-task');
+        btnDelete.dataset.taskId = task.id;
 
         btnEdit.innerHTML = 'Edit <i class="bi bi-pen"></i>';
         btnEdit.classList.add('btn', 'btn-primary', 'btn-edit-task');
 
-        // atributos do Bootstrap modal
+        // attributes bootstrap modal
         btnEdit.setAttribute('data-bs-toggle', 'modal');
         btnEdit.setAttribute('data-bs-target', '#edit-modal');
+        btnEdit.dataset.taskId = task.id;
 
         btnEdit.classList.add('me-2'); // margin-end
 
@@ -108,6 +126,11 @@ function makeTaskTable(tasks) {
     return table;
 }
 
+function getTaskFromSession(taskId) {
+    const tasks = JSON.parse(sessionStorage.getItem('tasks')) || [];
+    return tasks.find(task => task.id == taskId);
+}
+
 async function main() {
     const tasks = await getTasks();
 
@@ -115,7 +138,53 @@ async function main() {
     sessionStorage.setItem('tasks', JSON.stringify(tasks));
 
     const listContainer = document.getElementById('list-container');
-    listContainer.appendChild(makeTaskTable(tasks));
+    listContainer.innerHTML = ''; // limpa antes
+
+    if (!tasks || tasks.length === 0) {
+        listContainer.innerHTML = `
+        <div class="alert alert-warning text-center">
+            Any task found
+        </div>
+    `;
+    } else {
+        listContainer.appendChild(makeTaskTable(tasks));
+    }
+
+    //autofill modal edit
+    document.addEventListener('click', function (e) {
+        const btn = e.target.closest('.btn-edit-task');
+        if (!btn) return;
+
+        const taskId = btn.dataset.taskId;
+        const task = getTaskFromSession(taskId);
+
+        if (!task) {
+            console.error('Task não encontrada:', taskId);
+            return;
+        }
+
+        document.getElementById('edit-id').value = task.id;
+        document.getElementById('edit-title').value = task.title;
+        document.getElementById('edit-description').value = task.description;
+        document.getElementById('edit-date').value = task.complete_date.split(' ')[0];
+    });
+
+    document.addEventListener('click', async function (e) {
+        const btn = e.target.closest('.btn-delete-task');
+        if (!btn) return;
+
+        const taskId = btn.dataset.taskId;
+
+        if (!confirm('Deseja realmente deletar esta tarefa?')) return;
+
+        try {
+            await deleteTask(taskId);
+            location.reload();
+        } catch (err) {
+            alert('Não foi possível deletar a tarefa');
+            console.error(err);
+        }
+    });
 }
 
 main();
