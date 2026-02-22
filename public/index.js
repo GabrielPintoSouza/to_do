@@ -33,6 +33,22 @@ async function deleteTask(taskId) {
     return response.json();
 }
 
+async function completeTask(taskId) {
+    const response = await fetch('task.php', {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ id: taskId, status: 1 })
+    });
+
+    if (!response.ok) {
+        throw new Error('Erro ao deletar tarefa');
+    }
+
+    return response.json();
+}
+
 //refactor
 function makeTaskTable(tasks) {
     const columNumber = 5;
@@ -92,12 +108,26 @@ function makeTaskTable(tasks) {
         const btnDelete = document.createElement('button');
         const btnEdit = document.createElement('button');
 
-        btnDelete.innerHTML = 'Delete <i class="bi bi-trash"></i>';
+        btnDelete.innerHTML = '<i class="bi bi-trash"></i>';
         btnDelete.classList.add('btn', 'btn-danger', 'btn-delete-task');
         btnDelete.dataset.taskId = task.id;
+        btnDelete.title = 'Delete task';
 
-        btnEdit.innerHTML = 'Edit <i class="bi bi-pen"></i>';
+        btnEdit.innerHTML = '<i class="bi bi-pen"></i>';
         btnEdit.classList.add('btn', 'btn-primary', 'btn-edit-task');
+        btnEdit.title = 'Edit task';
+
+        if (task.status == 0) {
+            const btnCheck = document.createElement('button');
+            btnCheck.innerHTML = '<i class="bi bi-check2-circle"></i>';
+            btnCheck.classList.add('btn', 'btn-success', 'btn-check-task', 'me-2');
+            btnCheck.dataset.taskId = task.id;
+            btnCheck.title = 'Check Task';
+
+            tds[4].appendChild(btnCheck);
+        }else{
+            row.classList.add('table-success');
+        }
 
         // attributes bootstrap modal
         btnEdit.setAttribute('data-bs-toggle', 'modal');
@@ -175,13 +205,30 @@ async function main() {
 
         const taskId = btn.dataset.taskId;
 
-        if (!confirm('Deseja realmente deletar esta tarefa?')) return;
+        if (!confirm('Do you really want to delete this task?')) return;
 
         try {
             await deleteTask(taskId);
             location.reload();
         } catch (err) {
-            alert('Não foi possível deletar a tarefa');
+            alert('Unable to delete task');
+            console.error(err);
+        }
+    });
+
+    document.addEventListener('click', async function (e) {
+        const btn = e.target.closest('.btn-check-task');
+        if (!btn) return;
+
+        const taskId = btn.dataset.taskId;
+
+        if (!confirm('Do you really want to complete this task?')) return;
+
+        try {
+            await completeTask(taskId);
+            location.reload();
+        } catch (err) {
+            alert('Unable to complete task');
             console.error(err);
         }
     });

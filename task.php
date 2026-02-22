@@ -23,7 +23,7 @@ function get(PDO $db)
 {
     if (!isset($_GET['id'])) {
         //list all
-        $query = 'SELECT id, title, description, complete_date FROM tasks';
+        $query = 'SELECT id, title, description, complete_date, status FROM tasks';
         $tasks = $db->query($query)->fetchAll(PDO::FETCH_ASSOC);
 
         echo json_encode($tasks);
@@ -46,24 +46,54 @@ function get(PDO $db)
     }
 }
 
-function update(PDO $db)
+//refactor
+function update(PDO $db, ?array $json = null)
 {
-    //filter params
-    $id = filter_input(INPUT_POST, 'edit-id', FILTER_SANITIZE_NUMBER_INT);
-    $title = filter_input(INPUT_POST, 'edit-title', FILTER_SANITIZE_SPECIAL_CHARS);
-    $description = filter_input(INPUT_POST, 'edit-description', FILTER_SANITIZE_SPECIAL_CHARS);
-    $date = filter_input(INPUT_POST, 'edit-date', FILTER_UNSAFE_RAW);
+    if (isset($json)) {
+        $id = $json['id'] ?? null;
+        $status = $json['status'] ?? null;
 
-    //sql
-    $query = 'UPDATE tasks SET title=:title, description=:description, complete_date=:date WHERE id=:id';
-    $stmt = $db->prepare($query);
+        if (!$id) {
+            http_response_code(400);
+            echo json_encode(['error' => 'ID não informado']);
+            exit;
+        }
 
-    $stmt->bindValue(':title', $title, PDO::PARAM_STR);
-    $stmt->bindValue(':description', $description, PDO::PARAM_STR);
-    $stmt->bindValue(':date', $date, PDO::PARAM_STR);
-    $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+        if (!$status || ($status != 1 && $status != 0)) {
+            http_response_code(400);
+            echo json_encode(['error' => 'ID não informado']);
+            exit;
+        }
 
-    $stmt->execute();
+        //sql
+        $query = 'UPDATE tasks SET status=:status WHERE id=:id';
+        $stmt = $db->prepare($query);
+
+        $stmt->bindValue(':status', $status, PDO::PARAM_BOOL);
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+
+        $stmt->execute();
+
+        echo json_encode(['success' => true]);
+        exit();
+    } else {
+        //filter params
+        $id = filter_input(INPUT_POST, 'edit-id', FILTER_SANITIZE_NUMBER_INT);
+        $title = filter_input(INPUT_POST, 'edit-title', FILTER_SANITIZE_SPECIAL_CHARS);
+        $description = filter_input(INPUT_POST, 'edit-description', FILTER_SANITIZE_SPECIAL_CHARS);
+        $date = filter_input(INPUT_POST, 'edit-date', FILTER_UNSAFE_RAW);
+
+        //sql
+        $query = 'UPDATE tasks SET title=:title, description=:description, complete_date=:date WHERE id=:id';
+        $stmt = $db->prepare($query);
+
+        $stmt->bindValue(':title', $title, PDO::PARAM_STR);
+        $stmt->bindValue(':description', $description, PDO::PARAM_STR);
+        $stmt->bindValue(':date', $date, PDO::PARAM_STR);
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+
+        $stmt->execute();
+    }
 }
 
 function delete(PDO $db, array $json)
@@ -122,7 +152,7 @@ try {
     $db = connection();
 
     $fn = $methodMap[$method];
-    $method === 'DELETE' ? $fn($db, $json) : $fn($db);
+    $method === 'DELETE' || ('PUT' && isset($json)) ? $fn($db, $json) : $fn($db);
 
     header('Location: ./index.php');
 } catch (Exception $e) {
