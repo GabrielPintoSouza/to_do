@@ -32,7 +32,7 @@ date_default_timezone_set('America/Sao_Paulo');
                             <h1 class="modal-title fs-3" id="exampleModalLabel">New Task</h1>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
-                        <form action="task.php" method="post">
+                        <form action="../api/task.php" method="post">
                             <div class="modal-body">
                                 <div class="row mb-3">
                                     <div class="col">
@@ -70,7 +70,7 @@ date_default_timezone_set('America/Sao_Paulo');
                             <h1 class="modal-title fs-3" id="exampleModalLabel">Edit your task</h1>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
-                        <form action="task.php" method="post">
+                        <form action="../api/task.php" method="post">
                             <input type="hidden" name="_method" value="PUT">
                             <input type="hidden" name="edit-id" id="edit-id">
 

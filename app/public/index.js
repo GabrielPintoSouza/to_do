@@ -1,4 +1,4 @@
-const api = "./task.php";
+const api = "../api/task.php";
 
 async function getTasks() {
     try {
@@ -18,7 +18,7 @@ async function getTasks() {
 }
 
 async function deleteTask(taskId) {
-    const response = await fetch('task.php', {
+    const response = await fetch(api, {
         method: 'DELETE',
         headers: {
             'Content-Type': 'application/json'
@@ -34,7 +34,7 @@ async function deleteTask(taskId) {
 }
 
 async function completeTask(taskId) {
-    const response = await fetch('task.php', {
+    const response = await fetch(api, {
         method: 'PUT',
         headers: {
             'Content-Type': 'application/json'

@@ -61,7 +61,7 @@ function update(PDO $db, ?array $json = null)
 
         if (!$status || ($status != 1 && $status != 0)) {
             http_response_code(400);
-            echo json_encode(['error' => 'ID não informado']);
+            echo json_encode(['error' => 'Status não informado']);
             exit;
         }
 
@@ -152,11 +152,11 @@ try {
     $db = connection();
 
     $fn = $methodMap[$method];
-    $method === 'DELETE' || ('PUT' && isset($json)) ? $fn($db, $json) : $fn($db);
+    $method === 'DELETE' || ('PUT' && isset($json) && !empty($json)) ? $fn($db, $json) : $fn($db);
 
-    header('Location: ./index.php');
+    header('Location: ../app/index.php');
 } catch (Exception $e) {
     error_log("[ERR_APPLICATION]: File {$e->getFile()} on line {$e->getLine()} | {$e->getMessage()}");
     echo 'Oops! A problem occurred during execution. <br>';
-    echo '<a href="./index.php">Back</a>';
+    echo '<a href="../app/index.php">Back</a>';
 }
