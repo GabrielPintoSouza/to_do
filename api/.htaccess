@@ -1,0 +1,22 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /simple_projects/to_do/api/public/
+    
+    # Se o arquivo requisitado existe E não é o index.php, bloqueia
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteCond %{REQUEST_URI} !^/simple_projects/to_do/api/public/index\.php$
+    RewriteRule .* - [F,L]
+    
+    # Ignorar diretórios existentes
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    
+    # Redirecionar tudo para index.php
+    RewriteRule ^(.*)$ index.php?url=$1 [QSA,L]
+</IfModule>
+
+# Bloquear arquivos ocultos
+RedirectMatch 403 /\..*$
+
+# Impedir listagem de diretórios
+Options -Indexes
