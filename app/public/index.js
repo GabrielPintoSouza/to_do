@@ -1,4 +1,4 @@
-const api = "../api/task.php";
+const api = "http://localhost:8888/tasks";
 
 async function getTasks() {
     try {
