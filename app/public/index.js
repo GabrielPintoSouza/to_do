@@ -161,6 +161,41 @@ function getTaskFromSession(taskId) {
     return tasks.find(task => task.id == taskId);
 }
 
+document.getElementById('taskForm').addEventListener('submit', async function (e) {
+    e.preventDefault(); // impede envio padrão
+
+    const form = e.target;
+
+    const data = {
+        title: form.title.value,
+        date: form.date.value,
+        description: form.description.value
+    };
+
+    try {
+        const response = await fetch(api, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        console.log(result);
+
+        if (!response.ok) {
+            alert('Erro ao criar task');
+            return;
+        }
+
+        window.location.reload();
+    } catch (error) {
+        console.error('Erro:', error);
+    }
+});
+
 async function main() {
     const tasks = await getTasks();
 

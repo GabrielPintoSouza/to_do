@@ -32,7 +32,7 @@ date_default_timezone_set('America/Sao_Paulo');
                             <h1 class="modal-title fs-3" id="exampleModalLabel">New Task</h1>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
-                        <form action="../api/task.php" method="post">
+                        <form id="taskForm">
                             <div class="modal-body">
                                 <div class="row mb-3">
                                     <div class="col">

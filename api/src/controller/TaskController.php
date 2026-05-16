@@ -4,6 +4,7 @@ namespace todo\controller;
 use Exception;
 use PDO;
 use todo\repository\TaskRepository;
+use todo\model\Task;
 
 class TaskController{
     private PDO $pdo;
@@ -16,6 +17,14 @@ class TaskController{
     public function getAll(){
         $taskRepository = new TaskRepository($this->pdo);
         return $taskRepository->getAll();
+    }
+
+    public function create(array $data):int|false{
+        $taskRepository = new TaskRepository($this->pdo);
+
+        $task = new Task($data['title'], $data['date'], $data['description']);
+
+        return $taskRepository->create($task);
     }
 
 }

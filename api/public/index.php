@@ -44,6 +44,7 @@ $app = AppFactory::create();
 
 //$app->setBasePath('/simple_projects/to_do/api/public'); //Its works!
 
+$app->addBodyParsingMiddleware();
 $app->addRoutingMiddleware();
 
 $production = filter_var($_ENV['PRODUCTION'] ?? true, FILTER_VALIDATE_BOOLEAN);
@@ -86,6 +87,26 @@ $app->get('/tasks', function (Request $request, Response $response, $args) {
     $tasks = $taskController->getAll();
 
     $response->getBody()->write(json_encode($tasks));
+    return $response->withHeader('Content-Type', 'application/json');
+});
+
+$app->post('/tasks', function (Request $request, Response $response, $args) {
+    $taskController = new TaskController($this->get(PDO::class));
+
+    $data = $request->getParsedBody();
+
+    if (!$data) {
+        $response->getBody()->write(json_encode([
+            'error' => 'Body inválido'
+        ]));
+
+        return $response->withStatus(400)
+            ->withHeader('Content-Type', 'application/json');
+    }
+
+    $task = $taskController->create($data);
+
+    $response->getBody()->write(json_encode($task));
     return $response->withHeader('Content-Type', 'application/json');
 });
 

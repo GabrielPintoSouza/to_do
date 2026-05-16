@@ -3,6 +3,7 @@
 namespace todo\repository;
 
 use PDO;
+use todo\model\Task;
 
 class TaskRepository
 {
@@ -13,11 +14,32 @@ class TaskRepository
         $this->pdo = $pdo;
     }
 
-    public function getAll()
+    /**
+     * Returns a array with all tasks saved in database application
+     */
+    public function getAll():array
     {
         $query = 'SELECT id, title, description, complete_date, status FROM tasks';
         $tasks = $this->pdo->query($query)->fetchAll(PDO::FETCH_ASSOC);
 
         return $tasks;
+    }
+
+    /**
+     * Insert a new task in database application
+     */
+    public function create(Task $task):int|false{
+        //TO-DO: Insert db task
+        $query = 'INSERT INTO tasks(title, description, complete_date) VALUES (:title, :description, :complete_date)';
+
+        $stmt = $this->pdo->prepare($query);
+        $stmt->bindValue(':title', $task->getTitle(), PDO::PARAM_STR);
+        $stmt->bindValue(':description', $task->getDescription(), PDO::PARAM_STR);
+        $stmt->bindValue(':complete_date', $task->getDate()->format('Y-m-d'), PDO::PARAM_STR);
+
+        if(!$stmt->execute())
+            return false;
+
+        return $this->pdo->lastInsertId('tasks');
     }
 }
