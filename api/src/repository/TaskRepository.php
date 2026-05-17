@@ -29,7 +29,6 @@ class TaskRepository
      * Insert a new task in database application
      */
     public function create(Task $task):int|false{
-        //TO-DO: Insert db task
         $query = 'INSERT INTO tasks(title, description, complete_date) VALUES (:title, :description, :complete_date)';
 
         $stmt = $this->pdo->prepare($query);
@@ -41,5 +40,23 @@ class TaskRepository
             return false;
 
         return $this->pdo->lastInsertId('tasks');
+    }
+
+    /**
+     * Removes a task for database application
+     */
+    public function delete(int $id):bool{
+        $query = 'DELETE FROM tasks WHERE id=:id';
+
+        $stmt = $this->pdo->prepare($query);
+        $stmt->bindParam(':id', $id, PDO::PARAM_INT);
+
+        if(!$stmt->execute())
+            return false;
+
+        if($stmt->rowCount() < 1)
+            return false;
+        
+        return true;
     }
 }

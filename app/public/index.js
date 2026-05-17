@@ -18,12 +18,8 @@ async function getTasks() {
 }
 
 async function deleteTask(taskId) {
-    const response = await fetch(api, {
-        method: 'DELETE',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ id: taskId })
+    const response = await fetch(`${api}/${taskId}`, {
+        method: 'DELETE'
     });
 
     if (!response.ok) {

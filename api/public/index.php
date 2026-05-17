@@ -110,4 +110,27 @@ $app->post('/tasks', function (Request $request, Response $response, $args) {
     return $response->withHeader('Content-Type', 'application/json');
 });
 
+//make delete route
+$app->delete('/tasks/{id}', function(Request $request, Response $response, $args){
+    $taskController = new TaskController($this->get(PDO::class));
+
+    if (!$args) {
+        $response->getBody()->write(json_encode([
+            'error' => 'Invalid arguments.'
+        ]));
+
+        return $response->withStatus(400)
+            ->withHeader('Content-Type', 'application/json');
+    }
+
+    $result = $taskController->delete($args);
+
+    $response->getBody()->write(json_encode($result));
+
+    if(!$result)
+        return $response->withHeader('Content-Type', 'application/json')->withStatus(500);
+
+    return $response->withHeader('Content-Type', 'application/json')->withStatus(200);
+});
+
 $app->run();

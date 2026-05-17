@@ -27,4 +27,10 @@ class TaskController{
         return $taskRepository->create($task);
     }
 
+    public function delete(array $data):bool{
+        $taskRepository = new TaskRepository($this->pdo);
+
+        return $taskRepository->delete($data['id']);
+    }
+
 }
