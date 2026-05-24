@@ -110,7 +110,6 @@ $app->post('/tasks', function (Request $request, Response $response, $args) {
     return $response->withHeader('Content-Type', 'application/json');
 });
 
-//make delete route
 $app->delete('/tasks/{id}', function(Request $request, Response $response, $args){
     $taskController = new TaskController($this->get(PDO::class));
 
@@ -131,6 +130,27 @@ $app->delete('/tasks/{id}', function(Request $request, Response $response, $args
         return $response->withHeader('Content-Type', 'application/json')->withStatus(500);
 
     return $response->withHeader('Content-Type', 'application/json')->withStatus(200);
+});
+
+//make put route
+$app->put('/tasks', function (Request $request, Response $response, $args) {
+    $taskController = new TaskController($this->get(PDO::class));
+
+    $data = $request->getParsedBody();
+
+    if (!$data) {
+        $response->getBody()->write(json_encode([
+            'error' => 'Body inválido'
+        ]));
+
+        return $response->withStatus(400)
+            ->withHeader('Content-Type', 'application/json');
+    }
+
+    $task = $taskController->update($data);
+
+    $response->getBody()->write(json_encode($task));
+    return $response->withHeader('Content-Type', 'application/json');
 });
 
 $app->run();

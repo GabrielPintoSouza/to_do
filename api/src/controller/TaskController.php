@@ -14,7 +14,7 @@ class TaskController{
         $this->pdo = $pdo;
     }
 
-    public function getAll(){
+    public function getAll():array{
         $taskRepository = new TaskRepository($this->pdo);
         return $taskRepository->getAll();
     }
@@ -33,4 +33,11 @@ class TaskController{
         return $taskRepository->delete($data['id']);
     }
 
+    public function update(array $data):bool{
+        $taskRepository = new TaskRepository($this->pdo);
+
+        $task = new Task($data['title'], $data['date'], $data['description'], $data['id']);
+
+        return $taskRepository->update($task);
+    }
 }

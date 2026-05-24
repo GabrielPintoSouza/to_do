@@ -121,7 +121,7 @@ function makeTaskTable(tasks) {
             btnCheck.title = 'Check Task';
 
             tds[4].appendChild(btnCheck);
-        }else{
+        } else {
             row.classList.add('table-success');
         }
 
@@ -157,6 +157,7 @@ function getTaskFromSession(taskId) {
     return tasks.find(task => task.id == taskId);
 }
 
+//create
 document.getElementById('taskForm').addEventListener('submit', async function (e) {
     e.preventDefault(); // impede envio padrão
 
@@ -183,6 +184,43 @@ document.getElementById('taskForm').addEventListener('submit', async function (e
 
         if (!response.ok) {
             alert('Erro ao criar task');
+            return;
+        }
+
+        window.location.reload();
+    } catch (error) {
+        console.error('Erro:', error);
+    }
+});
+
+//edit
+document.getElementById('editForm').addEventListener('submit', async function (e) {
+    e.preventDefault(); // impede envio padrão
+
+    const form = e.target;
+
+    const data = {
+        title: form['edit-title'].value,
+        date: form['edit-date'].value,
+        description: form['edit-description'].value,
+        id: form['edit-id'].value
+    };
+
+    try {
+        const response = await fetch(api, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        console.log(result);
+
+        if (!response.ok) {
+            alert('Erro ao editar task');
             return;
         }
 

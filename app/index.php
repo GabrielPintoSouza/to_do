@@ -70,8 +70,8 @@ date_default_timezone_set('America/Sao_Paulo');
                             <h1 class="modal-title fs-3" id="exampleModalLabel">Edit your task</h1>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
-                        <form action="../api/task.php" method="post">
-                            <input type="hidden" name="_method" value="PUT">
+                        <!-- Enviar via JS-->
+                        <form id="editForm">
                             <input type="hidden" name="edit-id" id="edit-id">
 
                             <div class="modal-body">

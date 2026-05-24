@@ -7,13 +7,17 @@ use InvalidArgumentException;
 
 class Task
 {
+    private int $id;
     private string $title;
     private DateTime $date;
     private string $description;
 
-    public function __construct(string $title, DateTime|string $date, string $description)
+    public function __construct(string $title, DateTime|string $date, string $description, ?int $id= null)
     {
         $this->setTitle($title)->setDate($date)->setDescription($description);
+
+        if(!is_null($id))
+            $this->setId($id);
     }
 
     public function setTitle(string $title): Task
@@ -56,6 +60,15 @@ class Task
         return $this;
     }
 
+    public function setId(int $id):Task{
+        if($id < 1)
+            throw new InvalidArgumentException('The id is invalid.');
+
+        $this->id = $id;
+
+        return $this;
+    }
+
     public function getTitle():string{
         return $this->title;
     }
@@ -66,5 +79,9 @@ class Task
 
     public function getDate():DateTime{
         return $this->date;
+    }
+
+    public function getId():int{
+        return $this->id;
     }
 }
