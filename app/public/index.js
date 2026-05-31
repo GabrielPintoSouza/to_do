@@ -30,16 +30,15 @@ async function deleteTask(taskId) {
 }
 
 async function completeTask(taskId) {
-    const response = await fetch(api, {
-        method: 'PUT',
+    const response = await fetch(api + `/check/${taskId}`, {
+        method: 'PATCH',
         headers: {
             'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ id: taskId, status: 1 })
+        }
     });
 
     if (!response.ok) {
-        throw new Error('Erro ao deletar tarefa');
+        throw new Error('Erro ao completar tarefa');
     }
 
     return response.json();

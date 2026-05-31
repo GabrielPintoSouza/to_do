@@ -110,6 +110,49 @@ $app->post('/tasks', function (Request $request, Response $response, $args) {
     return $response->withHeader('Content-Type', 'application/json');
 });
 
+$app->put('/tasks', function (Request $request, Response $response, $args) {
+    $taskController = new TaskController($this->get(PDO::class));
+
+    $data = $request->getParsedBody();
+
+    if (!$data) {
+        $response->getBody()->write(json_encode([
+            'error' => 'Body inválido'
+        ]));
+
+        return $response->withStatus(400)
+            ->withHeader('Content-Type', 'application/json');
+    }
+
+    $task = $taskController->update($data);
+
+    $response->getBody()->write(json_encode($task));
+    return $response->withHeader('Content-Type', 'application/json');
+});
+
+$app->patch('/tasks/check/{id}', function (Request $request, Response $response, $args){
+    //To-do: Task check behavior
+    $taskController = new TaskController($this->get(PDO::class));
+
+    if (!$args) {
+        $response->getBody()->write(json_encode([
+            'error' => 'Invalid arguments.'
+        ]));
+
+        return $response->withStatus(400)
+            ->withHeader('Content-Type', 'application/json');
+    }
+
+    $result = $taskController->check($args);
+
+    $response->getBody()->write(json_encode($result));
+
+    if(!$result)
+        return $response->withHeader('Content-Type', 'application/json')->withStatus(500);
+
+    return $response->withHeader('Content-Type', 'application/json')->withStatus(200);
+});
+
 $app->delete('/tasks/{id}', function(Request $request, Response $response, $args){
     $taskController = new TaskController($this->get(PDO::class));
 
@@ -130,27 +173,6 @@ $app->delete('/tasks/{id}', function(Request $request, Response $response, $args
         return $response->withHeader('Content-Type', 'application/json')->withStatus(500);
 
     return $response->withHeader('Content-Type', 'application/json')->withStatus(200);
-});
-
-//make put route
-$app->put('/tasks', function (Request $request, Response $response, $args) {
-    $taskController = new TaskController($this->get(PDO::class));
-
-    $data = $request->getParsedBody();
-
-    if (!$data) {
-        $response->getBody()->write(json_encode([
-            'error' => 'Body inválido'
-        ]));
-
-        return $response->withStatus(400)
-            ->withHeader('Content-Type', 'application/json');
-    }
-
-    $task = $taskController->update($data);
-
-    $response->getBody()->write(json_encode($task));
-    return $response->withHeader('Content-Type', 'application/json');
 });
 
 $app->run();

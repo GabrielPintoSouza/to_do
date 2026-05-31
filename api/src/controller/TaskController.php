@@ -40,4 +40,10 @@ class TaskController{
 
         return $taskRepository->update($task);
     }
+
+    public function check(array $data):bool{
+        $taskRepository = new TaskRepository($this->pdo);
+
+        return $taskRepository->check($data['id']);
+    }
 }

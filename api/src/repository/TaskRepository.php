@@ -80,4 +80,23 @@ class TaskRepository
 
         return true;
     }
+
+    /**
+     * Mark a task as check
+     */
+    public function check(int $id): bool
+    {
+        $query = 'UPDATE tasks SET status=1 WHERE id=:id';
+
+        $stmt = $this->pdo->prepare($query);
+        $stmt->bindParam(':id', $id, PDO::PARAM_INT);
+
+        if (!$stmt->execute())
+            return false;
+
+        if ($stmt->rowCount() < 1)
+            return false;
+
+        return true;
+    }
 }
