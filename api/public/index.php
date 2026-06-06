@@ -6,6 +6,7 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Http\Server\RequestHandlerInterface;
 use todo\controller\TaskController;
+use todo\repository\TaskRepository;
 
 define('ROOT_DIR', dirname(__DIR__));
 
@@ -15,7 +16,7 @@ require_once ROOT_DIR . DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR . '
 $dotenv = Dotenv\Dotenv::createImmutable(ROOT_DIR);
 $dotenv->load();
 
-//containers
+//containers DI
 $container = new Container();
 
 $container->set(PDO::class, function () {
@@ -36,6 +37,10 @@ $container->set(PDO::class, function () {
             PDO::ATTR_EMULATE_PREPARES => false
         ]
     );
+});
+
+$container->set(TaskRepository::class, function ($container){
+    return new TaskRepository($container->get(PDO::class));
 });
 
 //app setup
@@ -63,7 +68,7 @@ $app->add(function (Request $request, RequestHandlerInterface $handler) use ($ap
 
     $response = $response
         ->withHeader('Access-Control-Allow-Credentials', 'true')
-        ->withHeader('Access-Control-Allow-Origin', '*')
+        ->withHeader('Access-Control-Allow-Origin', $_ENV['CORS_ALLOWED_ORIGIN'])
         ->withHeader('Access-Control-Allow-Headers', '*')
         ->withHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS')
         ->withHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
@@ -76,103 +81,11 @@ $app->add(function (Request $request, RequestHandlerInterface $handler) use ($ap
     return $response;
 });
 
-//routers
-$app->get('/test', function (Request $request, Response $response, $args) {
-    $response->getBody()->write('Test router: ' . $_ENV['DOT_ENV']);
-    return $response;
-});
-
-$app->get('/tasks', function (Request $request, Response $response, $args) {
-    $taskController = new TaskController($this->get(PDO::class));
-    $tasks = $taskController->getAll();
-
-    $response->getBody()->write(json_encode($tasks));
-    return $response->withHeader('Content-Type', 'application/json');
-});
-
-$app->post('/tasks', function (Request $request, Response $response, $args) {
-    $taskController = new TaskController($this->get(PDO::class));
-
-    $data = $request->getParsedBody();
-
-    if (!$data) {
-        $response->getBody()->write(json_encode([
-            'error' => 'Body inválido'
-        ]));
-
-        return $response->withStatus(400)
-            ->withHeader('Content-Type', 'application/json');
-    }
-
-    $task = $taskController->create($data);
-
-    $response->getBody()->write(json_encode($task));
-    return $response->withHeader('Content-Type', 'application/json');
-});
-
-$app->put('/tasks', function (Request $request, Response $response, $args) {
-    $taskController = new TaskController($this->get(PDO::class));
-
-    $data = $request->getParsedBody();
-
-    if (!$data) {
-        $response->getBody()->write(json_encode([
-            'error' => 'Body inválido'
-        ]));
-
-        return $response->withStatus(400)
-            ->withHeader('Content-Type', 'application/json');
-    }
-
-    $task = $taskController->update($data);
-
-    $response->getBody()->write(json_encode($task));
-    return $response->withHeader('Content-Type', 'application/json');
-});
-
-$app->patch('/tasks/check/{id}', function (Request $request, Response $response, $args){
-    //To-do: Task check behavior
-    $taskController = new TaskController($this->get(PDO::class));
-
-    if (!$args) {
-        $response->getBody()->write(json_encode([
-            'error' => 'Invalid arguments.'
-        ]));
-
-        return $response->withStatus(400)
-            ->withHeader('Content-Type', 'application/json');
-    }
-
-    $result = $taskController->check($args);
-
-    $response->getBody()->write(json_encode($result));
-
-    if(!$result)
-        return $response->withHeader('Content-Type', 'application/json')->withStatus(500);
-
-    return $response->withHeader('Content-Type', 'application/json')->withStatus(200);
-});
-
-$app->delete('/tasks/{id}', function(Request $request, Response $response, $args){
-    $taskController = new TaskController($this->get(PDO::class));
-
-    if (!$args) {
-        $response->getBody()->write(json_encode([
-            'error' => 'Invalid arguments.'
-        ]));
-
-        return $response->withStatus(400)
-            ->withHeader('Content-Type', 'application/json');
-    }
-
-    $result = $taskController->delete($args);
-
-    $response->getBody()->write(json_encode($result));
-
-    if(!$result)
-        return $response->withHeader('Content-Type', 'application/json')->withStatus(500);
-
-    return $response->withHeader('Content-Type', 'application/json')->withStatus(200);
-});
+//Task routes
+$app->get('/tasks', [TaskController::class, 'getAll']);
+$app->post('/tasks', [TaskController::class, 'create']);
+$app->put('/tasks', [TaskController::class, 'update']);
+$app->patch('/tasks/check/{id}', [TaskController::class, 'check']);
+$app->delete('/tasks/{id}', [TaskController::class, 'delete']);
 
 $app->run();

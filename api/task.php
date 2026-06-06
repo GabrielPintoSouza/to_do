@@ -1,4 +1,5 @@
 <?php
+//Deprecated
 //behavior functions
 
 function create(PDO $db)
